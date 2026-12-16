@@ -6,7 +6,7 @@
 <title>생일 축하 롤링 카드</title>
 <meta name="robots" content="noindex,nofollow">
 <meta name="x-note" content="촛불을 후 불면 펼쳐지는 생일 축하 팝업 카드입니다. 겉면에서 새싹 달린 콩 캐릭터가 케이크 촛불을 불어 끄면 카드가 열리고, 안쪽에서 친구 캐릭터 넷이 나와 폭죽을 터뜨리고 박수를 치며 축하 인사가 나옵니다. 이름과 축하 메시지를 적어 쪽지로 보낼 수 있습니다. 크림색 종이에 색연필과 크레용으로 그린 듯한 손그림 느낌이며 카드가 살짝 기울며 입체감이 납니다.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Gowun+Dodum&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Gowun+Dodum&family=Nanum+Pen+Script&family=Gamja+Flower&family=Hi+Melody&family=Single+Day&family=East+Sea+Dokdo&display=swap">
 <style>
 /* 배치: 색연필 종이 위에 접힌 카드 한 장. 촛불을 불면 양쪽으로 펼쳐지고 그 아래로 쪽지 쓰기와 쪽지 벽이 나타난다. 단일 테마(밝은 종이). */
 :root{color-scheme:light;--paper:#fce9cf;--card:#fff6e6;--line:#8a5a3c;--ink:#5b3b28;--sage:#b9cf9a;--pink:#f3a9a0;--butter:#f6d488;--coral:#e2755f;
@@ -169,6 +169,7 @@ body.v-all .only-write{display:none!important}
 .opts input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
 .opts label:has(input:checked){box-shadow:0 0 0 3px var(--card),0 0 0 6px var(--coral);transform:scale(1.06)}
 .opts label:has(input:focus-visible){outline:3px dashed var(--coral);outline-offset:8px}
+.opts.fonts label{width:auto;height:44px;padding:0 14px 2px;border-radius:var(--wob);background:#fffdf7;line-height:1}
 .actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 #left{font-size:14px;margin-left:auto}
 #msg{margin:0;font-size:15px;min-height:1.6em}
@@ -187,6 +188,7 @@ body.v-all .only-write{display:none!important}
   <form id="f" class="cols">
     <label class="field"><span>내 이름</span><input type="text" id="name" maxlength="16" placeholder="예: 대학 동기 민수" autocomplete="off" required></label>
     <label class="field"><span>축하 메시지</span><textarea id="text" maxlength="200" placeholder="생일 축하해! 올해도 좋은 일만 가득하길." required></textarea></label>
+    <fieldset class="pick"><legend>글씨체</legend><div class="opts fonts" id="fonts"></div></fieldset>
     <fieldset class="pick"><legend>쪽지 색</legend><div class="opts" id="colors"></div></fieldset>
     <fieldset class="pick"><legend>도장</legend><div class="opts" id="stamps"></div></fieldset>
     <div class="actions">
@@ -210,7 +212,7 @@ body.v-all .only-write{display:none!important}
 @keyframes pop{from{transform:scale(.4) rotate(-14deg);opacity:0}}
 .note::before{content:"";position:absolute;top:-13px;left:50%;width:74px;height:24px;margin-left:-37px;border:2px solid rgba(138,90,60,.6);border-radius:3px;transform:rotate(var(--tr,-3deg));background:repeating-linear-gradient(45deg,var(--t,#fff) 0 8px,#fffaf0 8px 16px);opacity:.92}
 .note .st{position:absolute;top:-15px;right:-10px;display:grid;place-items:center;width:44px;height:44px;border-radius:50% 46% 52% 48%;background:var(--card);border:2.5px solid var(--line);font:400 22px/1 var(--body);color:var(--coral);transform:rotate(14deg)}
-.note p{margin:0;font:700 23px/1.35 var(--hand);white-space:pre-wrap;overflow-wrap:anywhere}
+.note p{margin:0;font:var(--nw,700) calc(23px * var(--nk,1))/1.35 var(--nf,var(--hand));white-space:pre-wrap;overflow-wrap:anywhere}
 .note footer{display:flex;align-items:center;gap:8px;font:700 21px/1.2 var(--hand);min-width:0;border-top:2px dashed rgba(138,90,60,.5);padding-top:8px}
 .note footer small{font:700 15px/1 var(--hand);background:var(--card);border:2px solid var(--line);border-radius:99px;padding:2px 9px 4px;flex:none}
 .note footer b{font-weight:700;overflow-wrap:anywhere;min-width:0}
@@ -244,6 +246,14 @@ function opts(box,name,list,isColor){
   });
 }
 opts($('colors'),'color',COLORS,true);opts($('stamps'),'stamp',STAMPS,false);
+/* 손글씨 글씨체: [이름, 글꼴, 굵기, 크기 배율(글꼴마다 보이는 크기가 달라 맞춤)]. 저장된 쪽지가 번호로 가리키므로 뒤에만 덧붙인다. */
+const FONTS=[['크레용','Gaegu',700,1],['볼펜','Nanum Pen Script',400,1.3],['동글동글','Gamja Flower',400,1.05],['하늘하늘','Hi Melody',400,1.1],['통통','Single Day',400,1],['매직','East Sea Dokdo',400,1.25]];
+function setFont(el,i){const f=FONTS[i|0]||FONTS[0];el.style.setProperty('--nf','"'+f[1]+'","Gaegu",cursive');el.style.setProperty('--nw',f[2]);el.style.setProperty('--nk',f[3]);}
+FONTS.forEach((f,i)=>{
+  const l=document.createElement('label'),inp=document.createElement('input');
+  inp.type='radio';inp.name='font';inp.value=String(i);inp.id='font'+i;if(i===0)inp.checked=true;
+  l.style.font=f[2]+' '+(21*f[3])+'px/1 "'+f[1]+'",cursive';l.append(f[0],inp);$('fonts').append(l);
+});
 const picked=n=>+(document.querySelector('input[name='+n+']:checked')||{value:0}).value;
 const pick=(n,i)=>{const e=$(n+(i|0));if(e)e.checked=true;};
 
@@ -258,7 +268,7 @@ function lock(on){['name','text','save'].forEach(i=>$(i).disabled=on);}
 function hash(id){let h=0;for(const ch of String(id))h=(h*31+ch.charCodeAt(0))%9973;return h;}
 function makeNote(id,m,fresh){
   const h=hash(id),a=document.createElement('article');a.className='note';
-  a.style.setProperty('--c',COLORS[m.color|0]||COLORS[0]);
+  a.style.setProperty('--c',COLORS[m.color|0]||COLORS[0]);setFont(a,m.font);
   a.style.setProperty('--r',(((h%9)-4)*0.7)+'deg');a.style.setProperty('--tr',(((h%7)-3)*1.5)+'deg');
   a.style.setProperty('--t',TAPES[h%TAPES.length]);
   if(!fresh)a.style.animation='none';
@@ -270,7 +280,8 @@ function makeNote(id,m,fresh){
 }
 function preview(){
   const box=$('pvbox');box.textContent='';
-  box.append(makeNote('preview',{name:$('name').value.trim()||'내 이름',text:$('text').value||'여기에 메시지가 보여요.',color:picked('color'),stamp:picked('stamp')},false));
+  box.append(makeNote('preview',{name:$('name').value.trim()||'내 이름',text:$('text').value||'여기에 메시지가 보여요.',color:picked('color'),stamp:picked('stamp'),font:picked('font')},false));
+  const t=$('text'),f=FONTS[picked('font')]||FONTS[0];t.style.fontFamily='"'+f[1]+'","Gaegu",cursive';t.style.fontWeight=f[2];t.style.fontSize=(23*f[3])+'px';
   $('left').textContent=$('text').value.length+' / 200자';
 }
 $('f').addEventListener('input',preview);$('f').addEventListener('change',preview);preview();
@@ -314,7 +325,7 @@ async function remove(it,btn){
 const CFG=window.CARD_CONFIG||{};
 const API=CFG.projectId?'https://firestore.googleapis.com/v1/projects/'+encodeURIComponent(CFG.projectId)+'/databases/(default)/documents/'+(CFG.collection||'birthday_notes'):'';
 const KEY=CFG.apiKey?'key='+encodeURIComponent(CFG.apiKey):'';
-function cur(){return {name:$('name').value.trim().slice(0,16),text:$('text').value.trim().slice(0,200),color:picked('color'),stamp:picked('stamp')};}
+function cur(){return {name:$('name').value.trim().slice(0,16),text:$('text').value.trim().slice(0,200),color:picked('color'),stamp:picked('stamp'),font:picked('font')};}
 $('f').addEventListener('submit',async e=>{
   e.preventDefault();if(busy)return;
   const n=cur();
@@ -322,14 +333,18 @@ $('f').addEventListener('submit',async e=>{
   if(!API){say('아직 쪽지 저장소가 연결되지 않았어요.',true);return;}
   busy=true;$('save').disabled=true;say('쪽지를 보내는 중이에요.');
   try{
-    const r=await fetch(API+'?'+KEY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:{name:{stringValue:n.name},text:{stringValue:n.text},color:{integerValue:String(n.color)},stamp:{integerValue:String(n.stamp)},at:{integerValue:String(Date.now())}}})});
+    const fields={name:{stringValue:n.name},text:{stringValue:n.text},color:{integerValue:String(n.color)},stamp:{integerValue:String(n.stamp)},at:{integerValue:String(Date.now())}};
+    const send=f=>fetch(API+'?'+KEY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:f})});
+    let r=await send(Object.assign({font:{integerValue:String(n.font)}},fields));
+    /* 저장소 규칙이 아직 글씨체(font) 칸을 모르면 거절(403)한다. 그때는 글씨체 없이 다시 보내 쪽지가 사라지지 않게 한다. */
+    if(r.status===403)r=await send(fields);
     if(!r.ok)throw new Error(r.status);
     say('쪽지를 보냈어요! 다른 사람이 이어서 쓰려면 「새 쪽지 쓰기」를 눌러 주세요.');$('again').hidden=false;burst();
   }catch(err){say('쪽지를 보내지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.',true);$('save').disabled=false;}
   busy=false;
 });
 $('again').addEventListener('click',()=>{
-  $('name').value='';$('text').value='';pick('color',0);pick('stamp',0);preview();
+  $('name').value='';$('text').value='';pick('color',0);pick('stamp',0);pick('font',0);preview();
   $('again').hidden=true;$('save').disabled=false;say('새 쪽지를 써 주세요.');$('name').focus();
 });
 let loading=false;
@@ -340,7 +355,7 @@ async function load(){
     if(!API)throw new Error('no config');
     const r=await fetch(API+'?pageSize=300&'+KEY);if(!r.ok)throw new Error(r.status);
     const j=await r.json();msgs.clear();putSeed();
-    (j.documents||[]).forEach(d=>{const f=d.fields||{};msgs.set(String(d.name).split('/').pop(),{name:str(f.name),text:str(f.text),color:num(f.color),stamp:num(f.stamp),at:num(f.at)});});
+    (j.documents||[]).forEach(d=>{const f=d.fields||{};msgs.set(String(d.name).split('/').pop(),{name:str(f.name),text:str(f.text),color:num(f.color),stamp:num(f.stamp),font:num(f.font),at:num(f.at)});});
     if(!loaded){loaded=true;flat().forEach(it=>seen.add(it.key));}
     render();
   }catch(e){if(msgs.size)render();else{box.textContent='';const p=document.createElement('p');p.className='empty';p.textContent='쪽지를 불러오지 못했어요. 잠시 뒤에 「새 쪽지 확인」을 눌러 주세요.';box.append(p);}}
